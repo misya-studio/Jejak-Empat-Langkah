@@ -1,0 +1,443 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        (request.auth.token.email is string && (
+          request.auth.token.email.lower() == 'misya.bus@gmail.com' ||
+          request.auth.token.email.lower() == 'misya.processengineer@gmail.com'
+        )) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isSafeImageUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 2048 &&
+        url.matches('^(https?://[^\\s]+|images/[a-zA-Z0-9._-]+)$');
+    }
+
+    function isSafeExternalUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 512 &&
+        url.matches('^https://[^\\s]+$');
+    }
+
+    function isValidBoundedQuery() {
+      return request.query.limit != null && request.query.limit <= 100;
+    }
+
+    function isValidAdmin(data) {
+      return data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 254 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.coverCaption is string &&
+        data.coverCaption.size() >= 1 &&
+        data.coverCaption.size() <= 140 &&
+        data.openingCopy is string &&
+        data.openingCopy.size() >= 1 &&
+        data.openingCopy.size() <= 320 &&
+        data.noticeLine1 is string &&
+        data.noticeLine1.size() >= 1 &&
+        data.noticeLine1.size() <= 180 &&
+        data.noticeLine2 is string &&
+        data.noticeLine2.size() >= 1 &&
+        data.noticeLine2.size() <= 180 &&
+        data.youtubeHandle is string &&
+        data.youtubeHandle.size() >= 1 &&
+        data.youtubeHandle.size() <= 80 &&
+        isSafeExternalUrl(data.youtubeUrl) &&
+        data.instagramHandle is string &&
+        data.instagramHandle.size() >= 1 &&
+        data.instagramHandle.size() <= 80 &&
+        isSafeExternalUrl(data.instagramUrl) &&
+        (!('hiddenBuiltinIds' in data) || (
+          data.hiddenBuiltinIds is string &&
+          data.hiddenBuiltinIds.size() <= 300 &&
+          data.hiddenBuiltinIds.matches('^[a-z0-9,-]*$')
+        )) &&
+        (!('homeFeaturedIds' in data) || (
+          data.homeFeaturedIds is string &&
+          data.homeFeaturedIds.size() <= 1050 &&
+          data.homeFeaturedIds.matches('^[a-zA-Z0-9,_-]*$')
+        )) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuthor(author) {
+      return author in ['Ayah', 'Bunda', 'Zain', 'Maryam', 'Keluarga'];
+    }
+
+    function isValidCategory(category) {
+      return category in ['Cerita', 'Destinasi', 'Tips', 'Kabar'];
+    }
+
+    function isReqStr(data, key, maxLen) {
+      let v = data.get(key, '');
+      return v is string && v.size() >= 1 && v.size() <= maxLen;
+    }
+
+    function isOptionalStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalImage(data, key) {
+      let v = data.get(key, '');
+      return v == '' || isSafeImageUrl(v);
+    }
+
+    function isValidOptionalNum(data, key, minVal, maxVal) {
+      let v = data.get(key, minVal);
+      return v is number && v >= minVal && v <= maxVal;
+    }
+
+    function isValidStoryExtras(data) {
+      return isOptionalStr(data, 'region', 100) &&
+        isOptionalStr(data, 'topic', 120) &&
+        isValidOptionalNum(data, 'defaultDays', 1, 7) &&
+        isOptionalStr(data, 'headline', 140) &&
+        isOptionalStr(data, 'standfirst', 420) &&
+        isValidOptionalImage(data, 'detailImage') &&
+        isOptionalStr(data, 'detailAlt', 200) &&
+        isOptionalStr(data, 'detailCaption', 360) &&
+        isOptionalStr(data, 'walkTitle', 140) &&
+        isOptionalStr(data, 'walkMeta', 160) &&
+        isOptionalStr(data, 'walkStepsText', 3000) &&
+        isOptionalStr(data, 'lunchTitle', 140) &&
+        isOptionalStr(data, 'lunchBody', 600) &&
+        isOptionalStr(data, 'keepsakeTitle', 140) &&
+        isOptionalStr(data, 'keepsakeBody', 600) &&
+        isOptionalStr(data, 'letterBody', 4000) &&
+        isOptionalStr(data, 'practicalTitle', 140) &&
+        isOptionalStr(data, 'practicalIntro', 700) &&
+        isOptionalStr(data, 'stayBody', 700) &&
+        isOptionalStr(data, 'rainBody', 700) &&
+        isOptionalStr(data, 'travelTime', 80) &&
+        isOptionalStr(data, 'travelCost', 120) &&
+        isOptionalStr(data, 'practicalRates', 220) &&
+        isOptionalStr(data, 'scheduleHeading', 140) &&
+        isOptionalStr(data, 'daysText', 3000) &&
+        data.get('showOnMap', true) is bool &&
+        isValidOptionalNum(data, 'mapX', 8, 92) &&
+        isValidOptionalNum(data, 'mapY', 10, 90) &&
+        isValidOptionalNum(data, 'coverPosX', 0, 100) &&
+        isValidOptionalNum(data, 'coverPosY', 0, 100) &&
+        isValidOptionalNum(data, 'coverZoom', 100, 200) &&
+        isOptionalStr(data, 'extraPhotosJson', 12000);
+    }
+
+    function isValidStory(data) {
+      return isReqStr(data, 'title', 140) &&
+        isReqStr(data, 'location', 100) &&
+        isValidAuthor(data.get('author', '')) &&
+        isValidCategory(data.get('category', '')) &&
+        isReqStr(data, 'dateLabel', 60) &&
+        isReqStr(data, 'excerpt', 320) &&
+        isReqStr(data, 'body', 12000) &&
+        isSafeImageUrl(data.get('coverImage', '')) &&
+        isReqStr(data, 'imageAlt', 200) &&
+        data.get('published', null) is bool &&
+        isReqStr(data, 'ownerId', 128) &&
+        data.get('createdAt', null) is timestamp &&
+        data.get('updatedAt', null) is timestamp &&
+        isValidStoryExtras(data);
+    }
+
+    function isValidPhoto(data) {
+      return data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.caption is string &&
+        data.caption.size() >= 0 &&
+        data.caption.size() <= 400 &&
+        data.location is string &&
+        data.location.size() >= 1 &&
+        data.location.size() <= 100 &&
+        isValidAuthor(data.author) &&
+        isSafeImageUrl(data.imageUrl) &&
+        data.altText is string &&
+        data.altText.size() >= 1 &&
+        data.altText.size() <= 200 &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriber(data) {
+      return data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 254 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.source is string &&
+        data.source.size() >= 1 &&
+        data.source.size() <= 60 &&
+        data.source.matches('^[a-zA-Z0-9._-]+$') &&
+        data.createdAt is timestamp &&
+        data.createdAt <= request.time;
+    }
+
+    // Read-only connectivity probe document
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Admin registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && ((isSignedIn() && request.auth.uid == uid) || isAdmin());
+      allow list: if isAdmin() && isValidBoundedQuery();
+      allow create: if isValidId(uid) &&
+        isAdmin() &&
+        request.resource.data.keys().hasAll(['email', 'displayName', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt', 'updatedAt']) &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.createdAt <= request.time &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidAdmin(request.resource.data);
+      allow update: if isValidId(uid) &&
+        isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidAdmin(request.resource.data);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Public site copy & social links
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isValidBoundedQuery();
+      allow create: if isValidId(settingId) &&
+        isAdmin() &&
+        request.resource.data.keys().hasAll([
+          'coverCaption', 'openingCopy', 'noticeLine1', 'noticeLine2',
+          'youtubeHandle', 'youtubeUrl', 'instagramHandle', 'instagramUrl',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'coverCaption', 'openingCopy', 'noticeLine1', 'noticeLine2',
+          'youtubeHandle', 'youtubeUrl', 'instagramHandle', 'instagramUrl',
+          'hiddenBuiltinIds', 'homeFeaturedIds', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.createdAt <= request.time &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidSiteSettings(request.resource.data);
+      allow update: if isValidId(settingId) &&
+        isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'coverCaption', 'openingCopy', 'noticeLine1', 'noticeLine2',
+          'youtubeHandle', 'youtubeUrl', 'instagramHandle', 'instagramUrl',
+          'hiddenBuiltinIds', 'homeFeaturedIds', 'updatedAt'
+        ]) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidSiteSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    function canCreateStory(storyId) {
+      let data = request.resource.data;
+      return isValidId(storyId) &&
+        isAdmin() &&
+        data.keys().hasOnly([
+          'title', 'location', 'author', 'category', 'dateLabel',
+          'excerpt', 'body', 'coverImage', 'imageAlt', 'published',
+          'ownerId', 'createdAt', 'updatedAt',
+          'region', 'topic', 'defaultDays', 'headline', 'standfirst',
+          'detailImage', 'detailAlt', 'detailCaption', 'walkTitle',
+          'walkMeta', 'walkStepsText', 'lunchTitle', 'lunchBody',
+          'keepsakeTitle', 'keepsakeBody', 'letterBody',
+          'practicalTitle', 'practicalIntro', 'stayBody', 'rainBody',
+          'travelTime', 'travelCost', 'practicalRates', 'scheduleHeading',
+          'daysText', 'showOnMap', 'mapX', 'mapY',
+          'coverPosX', 'coverPosY', 'coverZoom', 'extraPhotosJson'
+        ]) &&
+        data.ownerId == request.auth.uid &&
+        isValidStory(data) &&
+        data.createdAt <= request.time &&
+        data.updatedAt <= request.time;
+    }
+
+    function isValidStoryUpdateCore(data, ch) {
+      return (!('title' in ch) || isReqStr(data, 'title', 140)) &&
+        (!('location' in ch) || isReqStr(data, 'location', 100)) &&
+        (!('author' in ch) || isValidAuthor(data.get('author', ''))) &&
+        (!('category' in ch) || isValidCategory(data.get('category', ''))) &&
+        (!('dateLabel' in ch) || isReqStr(data, 'dateLabel', 60)) &&
+        (!('excerpt' in ch) || isReqStr(data, 'excerpt', 320)) &&
+        (!('body' in ch) || isReqStr(data, 'body', 12000)) &&
+        (!('coverImage' in ch) || isSafeImageUrl(data.get('coverImage', ''))) &&
+        (!('imageAlt' in ch) || isReqStr(data, 'imageAlt', 200)) &&
+        (!('published' in ch) || data.get('published', null) is bool);
+    }
+
+    function isValidStoryUpdateExtras(data, ch) {
+      return (!('region' in ch) || isOptionalStr(data, 'region', 100)) &&
+        (!('topic' in ch) || isOptionalStr(data, 'topic', 120)) &&
+        (!('defaultDays' in ch) || isValidOptionalNum(data, 'defaultDays', 1, 7)) &&
+        (!('headline' in ch) || isOptionalStr(data, 'headline', 140)) &&
+        (!('standfirst' in ch) || isOptionalStr(data, 'standfirst', 420)) &&
+        (!('detailImage' in ch) || isValidOptionalImage(data, 'detailImage')) &&
+        (!('detailAlt' in ch) || isOptionalStr(data, 'detailAlt', 200)) &&
+        (!('detailCaption' in ch) || isOptionalStr(data, 'detailCaption', 360)) &&
+        (!('walkTitle' in ch) || isOptionalStr(data, 'walkTitle', 140)) &&
+        (!('walkMeta' in ch) || isOptionalStr(data, 'walkMeta', 160)) &&
+        (!('walkStepsText' in ch) || isOptionalStr(data, 'walkStepsText', 3000)) &&
+        (!('lunchTitle' in ch) || isOptionalStr(data, 'lunchTitle', 140)) &&
+        (!('lunchBody' in ch) || isOptionalStr(data, 'lunchBody', 600)) &&
+        (!('keepsakeTitle' in ch) || isOptionalStr(data, 'keepsakeTitle', 140)) &&
+        (!('keepsakeBody' in ch) || isOptionalStr(data, 'keepsakeBody', 600)) &&
+        (!('letterBody' in ch) || isOptionalStr(data, 'letterBody', 4000)) &&
+        (!('practicalTitle' in ch) || isOptionalStr(data, 'practicalTitle', 140)) &&
+        (!('practicalIntro' in ch) || isOptionalStr(data, 'practicalIntro', 700)) &&
+        (!('stayBody' in ch) || isOptionalStr(data, 'stayBody', 700)) &&
+        (!('rainBody' in ch) || isOptionalStr(data, 'rainBody', 700)) &&
+        (!('travelTime' in ch) || isOptionalStr(data, 'travelTime', 80)) &&
+        (!('travelCost' in ch) || isOptionalStr(data, 'travelCost', 120)) &&
+        (!('practicalRates' in ch) || isOptionalStr(data, 'practicalRates', 220)) &&
+        (!('scheduleHeading' in ch) || isOptionalStr(data, 'scheduleHeading', 140)) &&
+        (!('daysText' in ch) || isOptionalStr(data, 'daysText', 3000)) &&
+        (!('showOnMap' in ch) || data.get('showOnMap', true) is bool) &&
+        (!('mapX' in ch) || isValidOptionalNum(data, 'mapX', 8, 92)) &&
+        (!('mapY' in ch) || isValidOptionalNum(data, 'mapY', 10, 90)) &&
+        (!('coverPosX' in ch) || isValidOptionalNum(data, 'coverPosX', 0, 100)) &&
+        (!('coverPosY' in ch) || isValidOptionalNum(data, 'coverPosY', 0, 100)) &&
+        (!('coverZoom' in ch) || isValidOptionalNum(data, 'coverZoom', 100, 200)) &&
+        (!('extraPhotosJson' in ch) || isOptionalStr(data, 'extraPhotosJson', 12000));
+    }
+
+    function canUpdateStory(storyId) {
+      let data = request.resource.data;
+      let existing = resource.data;
+      let ch = data.diff(existing).affectedKeys();
+      return isValidId(storyId) &&
+        isAdmin() &&
+        ch.hasOnly([
+          'title', 'location', 'author', 'category', 'dateLabel',
+          'excerpt', 'body', 'coverImage', 'imageAlt', 'published',
+          'updatedAt',
+          'region', 'topic', 'defaultDays', 'headline', 'standfirst',
+          'detailImage', 'detailAlt', 'detailCaption', 'walkTitle',
+          'walkMeta', 'walkStepsText', 'lunchTitle', 'lunchBody',
+          'keepsakeTitle', 'keepsakeBody', 'letterBody',
+          'practicalTitle', 'practicalIntro', 'stayBody', 'rainBody',
+          'travelTime', 'travelCost', 'practicalRates', 'scheduleHeading',
+          'daysText', 'showOnMap', 'mapX', 'mapY',
+          'coverPosX', 'coverPosY', 'coverZoom', 'extraPhotosJson'
+        ]) &&
+        data.ownerId == existing.ownerId &&
+        data.createdAt == existing.createdAt &&
+        data.updatedAt is timestamp &&
+        data.updatedAt <= request.time &&
+        isValidStoryUpdateCore(data, ch) &&
+        isValidStoryUpdateExtras(data, ch);
+    }
+
+    // Family travel stories
+    match /stories/{storyId} {
+      allow get: if isValidId(storyId) && (isAdmin() || (resource != null && resource.data.published == true));
+      allow list: if (isAdmin() && isValidBoundedQuery()) ||
+        (resource.data.published == true && isValidBoundedQuery());
+      allow create: if canCreateStory(storyId);
+      allow update: if canUpdateStory(storyId);
+      allow delete: if isValidId(storyId) && isAdmin();
+    }
+
+    // Family travel photo gallery
+    match /photos/{photoId} {
+      allow get: if isValidId(photoId) && (isAdmin() || (resource != null && resource.data.published == true));
+      allow list: if (isAdmin() && isValidBoundedQuery()) ||
+        (resource.data.published == true && isValidBoundedQuery());
+      allow create: if isValidId(photoId) &&
+        isAdmin() &&
+        request.resource.data.keys().hasAll([
+          'title', 'caption', 'location', 'author',
+          'imageUrl', 'altText', 'featured', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'title', 'caption', 'location', 'author',
+          'imageUrl', 'altText', 'featured', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.createdAt <= request.time &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidPhoto(request.resource.data);
+      allow update: if isValidId(photoId) &&
+        isAdmin() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'caption', 'location', 'author',
+          'imageUrl', 'altText', 'featured', 'published',
+          'updatedAt'
+        ]) &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt is timestamp &&
+        request.resource.data.updatedAt <= request.time &&
+        isValidPhoto(request.resource.data);
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // Follower email subscriptions (public write-only, admin-only read/delete)
+    match /subscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin() && isValidBoundedQuery();
+      allow create: if isValidId(subscriberId) &&
+        request.resource.data.keys().hasAll(['email', 'source', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['email', 'source', 'createdAt']) &&
+        isValidSubscriber(request.resource.data);
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+  }
+}

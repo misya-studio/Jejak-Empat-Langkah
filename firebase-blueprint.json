@@ -1,0 +1,355 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized website administrator record",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified Google email of the admin",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Admin display name",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when added",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp when updated",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable public copy and social channel settings for Jejak Empat Langkah",
+      "type": "object",
+      "properties": {
+        "coverCaption": {
+          "type": "string",
+          "description": "Caption below the hero family photo",
+          "maxLength": 140
+        },
+        "openingCopy": {
+          "type": "string",
+          "description": "Introductory paragraph under the hero",
+          "maxLength": 320
+        },
+        "noticeLine1": {
+          "type": "string",
+          "description": "First footer notice line",
+          "maxLength": 180
+        },
+        "noticeLine2": {
+          "type": "string",
+          "description": "Second footer notice line",
+          "maxLength": 180
+        },
+        "youtubeHandle": {
+          "type": "string",
+          "description": "YouTube channel handle",
+          "maxLength": 80
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "YouTube channel HTTPS URL",
+          "maxLength": 512
+        },
+        "instagramHandle": {
+          "type": "string",
+          "description": "Instagram handle",
+          "maxLength": 80
+        },
+        "instagramUrl": {
+          "type": "string",
+          "description": "Instagram profile HTTPS URL",
+          "maxLength": 512
+        },
+        "hiddenBuiltinIds": {
+          "type": "string",
+          "description": "Comma-separated built-in story IDs hidden or deleted from the public site",
+          "maxLength": 300
+        },
+        "homeFeaturedIds": {
+          "type": "string",
+          "description": "Comma-separated ordered list of up to 8 story IDs featured on the homepage trail",
+          "maxLength": 1050
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the admin who created the document",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server creation timestamp",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server update timestamp",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "coverCaption",
+        "openingCopy",
+        "noticeLine1",
+        "noticeLine2",
+        "youtubeHandle",
+        "youtubeUrl",
+        "instagramHandle",
+        "instagramUrl",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Family travel story published from the admin panel",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Story headline",
+          "maxLength": 140
+        },
+        "location": {
+          "type": "string",
+          "description": "Destination or city name",
+          "maxLength": 100
+        },
+        "author": {
+          "type": "string",
+          "description": "Family member author",
+          "enum": ["Ayah", "Bunda", "Zain", "Maryam", "Keluarga"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Story category",
+          "enum": ["Cerita", "Destinasi", "Tips", "Kabar"]
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Display date label in Indonesian",
+          "maxLength": 60
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Short summary shown on the homepage",
+          "maxLength": 320
+        },
+        "body": {
+          "type": "string",
+          "description": "Full story paragraphs separated by blank lines",
+          "maxLength": 12000
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Validated HTTPS image URL or built-in images/* path",
+          "maxLength": 2048
+        },
+        "imageAlt": {
+          "type": "string",
+          "description": "Accessible alt text for cover image",
+          "maxLength": 200
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of creating admin",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server creation timestamp",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server update timestamp",
+          "format": "date-time"
+        },
+        "region": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "defaultDays": { "type": "number", "minimum": 1, "maximum": 7 },
+        "headline": { "type": "string", "maxLength": 140 },
+        "standfirst": { "type": "string", "maxLength": 420 },
+        "detailImage": { "type": "string", "maxLength": 2048 },
+        "detailAlt": { "type": "string", "maxLength": 200 },
+        "detailCaption": { "type": "string", "maxLength": 360 },
+        "walkTitle": { "type": "string", "maxLength": 140 },
+        "walkMeta": { "type": "string", "maxLength": 160 },
+        "walkStepsText": { "type": "string", "maxLength": 3000 },
+        "lunchTitle": { "type": "string", "maxLength": 140 },
+        "lunchBody": { "type": "string", "maxLength": 600 },
+        "keepsakeTitle": { "type": "string", "maxLength": 140 },
+        "keepsakeBody": { "type": "string", "maxLength": 600 },
+        "letterBody": { "type": "string", "maxLength": 4000 },
+        "practicalTitle": { "type": "string", "maxLength": 140 },
+        "practicalIntro": { "type": "string", "maxLength": 700 },
+        "stayBody": { "type": "string", "maxLength": 700 },
+        "rainBody": { "type": "string", "maxLength": 700 },
+        "travelTime": { "type": "string", "maxLength": 80 },
+        "travelCost": { "type": "string", "maxLength": 120 },
+        "practicalRates": { "type": "string", "maxLength": 220 },
+        "scheduleHeading": { "type": "string", "maxLength": 140 },
+        "daysText": { "type": "string", "maxLength": 3000 },
+        "showOnMap": { "type": "boolean" },
+        "mapX": { "type": "number", "minimum": 8, "maximum": 92 },
+        "mapY": { "type": "number", "minimum": 10, "maximum": 90 },
+        "coverPosX": { "type": "number", "minimum": 0, "maximum": 100 },
+        "coverPosY": { "type": "number", "minimum": 0, "maximum": 100 },
+        "coverZoom": { "type": "number", "minimum": 100, "maximum": 200 },
+        "extraPhotosJson": { "type": "string", "maxLength": 12000 }
+      },
+      "required": [
+        "title",
+        "location",
+        "author",
+        "category",
+        "dateLabel",
+        "excerpt",
+        "body",
+        "coverImage",
+        "imageAlt",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "Gallery photograph added from the admin panel",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Photo title",
+          "maxLength": 120
+        },
+        "caption": {
+          "type": "string",
+          "description": "Short story or note behind the photo",
+          "maxLength": 400
+        },
+        "location": {
+          "type": "string",
+          "description": "Where the photo was taken",
+          "maxLength": 100
+        },
+        "author": {
+          "type": "string",
+          "description": "Family member who took the photo",
+          "enum": ["Ayah", "Bunda", "Zain", "Maryam", "Keluarga"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Validated HTTPS image URL or built-in images/* path",
+          "maxLength": 2048
+        },
+        "altText": {
+          "type": "string",
+          "description": "Accessible image description",
+          "maxLength": 200
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted in the gallery"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible to public visitors"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of creating admin",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server creation timestamp",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server update timestamp",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "location",
+        "author",
+        "imageUrl",
+        "altText",
+        "featured",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subscriber": {
+      "title": "Subscriber",
+      "description": "Public follower email saved for new travel updates (admin-only readable)",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase normalized follower email address",
+          "format": "email",
+          "maxLength": 254
+        },
+        "source": {
+          "type": "string",
+          "description": "Page filename where the visitor subscribed",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when subscribed",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "source", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Authorized admin accounts"
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable editable site settings (doc id: main)"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Family travel stories with draft/publish control"
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/Photo" },
+      "description": "Family travel photo gallery with draft/publish control"
+    },
+    "/subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/Subscriber" },
+      "description": "Follower email list (public create with strict validation; admin-only read and delete)"
+    }
+  }
+}

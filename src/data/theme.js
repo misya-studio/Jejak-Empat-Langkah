@@ -1,0 +1,72 @@
+export const THEME = {
+  sea: '#e1eae8',
+  ink: '#133961',
+  inkSecondary: '#213f5d',
+  rule: '#163e6866',
+  vermilion: '#a33221',
+  stock: '#fffdf4',
+  land: '#a9c3cc',
+  shadowPrint: '0 6px 14px #183e5630',
+  shadowLetter: '0 12px 32px #12345327',
+  shadowMount: '1px 5px 12px #12234135',
+  ease: 'cubic-bezier(.18,.7,.2,1)',
+};
+
+export const SITE = {
+  name: 'Jejak Empat Langkah',
+  subtitle: 'Ayah, Bunda, Zain & Maryam',
+  noticeLine1: 'Catatan perjalanan keluarga kecil kami berempat.',
+  noticeLine2: 'Ikuti kisah lengkapnya di YouTube & Instagram “Jejak Empat Langkah”.',
+  storageRouteKey: 'jejak-empat-langkah-route-v1',
+  storageToolsKey: 'jejak-empat-langkah-tools-v1',
+  currencySymbol: 'Rp',
+  mealRateDefault: 75000,
+  guestsDefault: 4,
+  guestsMin: 1,
+  guestsMax: 12,
+  daysMin: 1,
+  daysMax: 5,
+  priceMin: 0,
+  priceMax: 50000000,
+  maxStartDate: '9999-11-20',
+  family: [
+    {
+      name: 'Ayah',
+      role: 'Navigator & Videografer',
+      note: 'Memegang kemudi, membaca peta jalur kecil, dan merekam setiap tawa di YouTube.',
+    },
+    {
+      name: 'Bunda',
+      role: 'Perencana & Penulis Cerita',
+      note: 'Menyusun ritme ramah anak, menyiapkan bekal jalan, dan menulis catatan tiap singgah.',
+    },
+    {
+      name: 'Zain',
+      role: 'Penjelajah Cilik',
+      note: 'Paling semangat naik perahu, menghitung anak tangga, dan memotret awan dari jendela.',
+    },
+    {
+      name: 'Maryam',
+      role: 'Pengumpul Kerang & Senyum',
+      note: 'Selalu menemukan bunga jatuh di tepi jalan, menyapa kucing, dan mengajak pulang sore.',
+    },
+  ],
+  socials: {
+    youtube: {
+      label: 'YouTube',
+      name: 'Jejak Empat Langkah',
+      handle: '@jejakempatlangkah',
+      url: 'https://www.youtube.com/@jejakempatlangkah',
+      cta: 'Tonton di YouTube',
+      description: 'Vlog perjalanan keluarga yang tenang, ramah anak, dan penuh sudut alam Nusantara.',
+    },
+    instagram: {
+      label: 'Instagram',
+      name: 'Jejak Empat Langkah',
+      handle: '@jejakempatlangkah',
+      url: 'https://www.instagram.com/jejakempatlangkah',
+      cta: 'Ikuti di Instagram',
+      description: 'Potret harian, cerita pendek Zain & Maryam, serta rute singkat akhir pekan kami.',
+    },
+  },
+};
