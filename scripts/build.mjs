@@ -255,6 +255,7 @@ async function build() {
 
   await fs.writeFile(path.join(PUBLIC_DIR, 'sitemap.xml'), buildSitemap(baseUrl), 'utf8');
   await fs.writeFile(path.join(PUBLIC_DIR, 'robots.txt'), buildRobots(baseUrl), 'utf8');
+  await fs.writeFile(path.join(PUBLIC_DIR, '.nojekyll'), '', 'utf8');
 
   const indexableCount = PAGES.filter((p) => !p.private).length;
   console.log(
